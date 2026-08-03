@@ -1517,6 +1517,7 @@ window.deleteSupplierItem = async function(id) {
         const res = await fetch('auth/suppliers_crud.php', { method: 'POST', body: formData });
         const data = await res.json();
         alert(data.message);
+        // hello
         document.querySelector('.menu-item.active').click();
     } catch(err) { console.error(err); }
 };
