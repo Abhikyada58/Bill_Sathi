@@ -120,6 +120,13 @@ header('Content-Type: text/html; charset=utf-8');
                     email VARCHAR(255) NOT NULL UNIQUE,
                     password_hash VARCHAR(255) NOT NULL,
                     avatar_url VARCHAR(500) DEFAULT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB",
+
+                "user_information" => "CREATE TABLE IF NOT EXISTS user_information (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    user_id INT NOT NULL UNIQUE,
                     shop_name VARCHAR(150) DEFAULT NULL,
                     shop_address TEXT DEFAULT NULL,
                     shop_state VARCHAR(100) DEFAULT NULL,
@@ -132,7 +139,8 @@ header('Content-Type: text/html; charset=utf-8');
                     bank_acc_type VARCHAR(50) DEFAULT NULL,
                     bank_ifsc VARCHAR(20) DEFAULT NULL,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
                 ) ENGINE=InnoDB",
                 
                 "parties" => "CREATE TABLE IF NOT EXISTS parties (
@@ -343,41 +351,6 @@ header('Content-Type: text/html; charset=utf-8');
             } catch (Exception $e) {}
             try {
                 $pdo->exec("ALTER TABLE sales_bills ADD COLUMN tds_tcs_amount DECIMAL(15, 2) DEFAULT 0.00");
-            } catch (Exception $e) {}
-
-            // Alter users table to add shop columns if they do not exist
-            try {
-                $pdo->exec("ALTER TABLE users ADD COLUMN shop_name VARCHAR(150) DEFAULT NULL");
-            } catch (Exception $e) {}
-            try {
-                $pdo->exec("ALTER TABLE users ADD COLUMN shop_address TEXT DEFAULT NULL");
-            } catch (Exception $e) {}
-            try {
-                $pdo->exec("ALTER TABLE users ADD COLUMN shop_state VARCHAR(100) DEFAULT NULL");
-            } catch (Exception $e) {}
-            try {
-                $pdo->exec("ALTER TABLE users ADD COLUMN shop_mobile VARCHAR(20) DEFAULT NULL");
-            } catch (Exception $e) {}
-            try {
-                $pdo->exec("ALTER TABLE users ADD COLUMN shop_gstin VARCHAR(15) DEFAULT NULL");
-            } catch (Exception $e) {}
-            try {
-                $pdo->exec("ALTER TABLE users ADD COLUMN shop_pan VARCHAR(10) DEFAULT NULL");
-            } catch (Exception $e) {}
-            try {
-                $pdo->exec("ALTER TABLE users ADD COLUMN shop_msme VARCHAR(50) DEFAULT NULL");
-            } catch (Exception $e) {}
-            try {
-                $pdo->exec("ALTER TABLE users ADD COLUMN bank_name VARCHAR(100) DEFAULT NULL");
-            } catch (Exception $e) {}
-            try {
-                $pdo->exec("ALTER TABLE users ADD COLUMN bank_acc_no VARCHAR(50) DEFAULT NULL");
-            } catch (Exception $e) {}
-            try {
-                $pdo->exec("ALTER TABLE users ADD COLUMN bank_acc_type VARCHAR(50) DEFAULT NULL");
-            } catch (Exception $e) {}
-            try {
-                $pdo->exec("ALTER TABLE users ADD COLUMN bank_ifsc VARCHAR(20) DEFAULT NULL");
             } catch (Exception $e) {}
 
 

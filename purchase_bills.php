@@ -13,7 +13,7 @@ $shopState = 'Gujarat';
 
 try {
     $pdo = getDBConnection();
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE id = :id LIMIT 1");
+    $stmt = $pdo->prepare("SELECT u.full_name, ui.* FROM users u LEFT JOIN user_information ui ON u.id = ui.user_id WHERE u.id = :id LIMIT 1");
     $stmt->execute(['id' => $_SESSION['user_id']]);
     $user = $stmt->fetch();
     if ($user) {

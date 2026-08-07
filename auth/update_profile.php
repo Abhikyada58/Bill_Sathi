@@ -46,24 +46,36 @@ if (empty($fullName)) {
 try {
     $pdo = getDBConnection();
     
-    // Update user profile details
-    $stmt = $pdo->prepare("UPDATE users SET 
-        full_name = :full_name, 
-        shop_name = :shop_name, 
-        shop_address = :shop_address, 
-        shop_state = :shop_state,
-        shop_mobile = :shop_mobile,
-        shop_gstin = :shop_gstin,
-        shop_pan = :shop_pan,
-        shop_msme = :shop_msme,
-        bank_name = :bank_name,
-        bank_acc_no = :bank_acc_no,
-        bank_acc_type = :bank_acc_type,
-        bank_ifsc = :bank_ifsc
-        WHERE id = :id");
-        
+    // Update user profile details in users table
+    $stmt = $pdo->prepare("UPDATE users SET full_name = :full_name WHERE id = :id");
     $stmt->execute([
         'full_name' => $fullName,
+        'id' => $_SESSION['user_id']
+    ]);
+
+    // Update shop and bank settings in user_information table
+    $infoStmt = $pdo->prepare("INSERT INTO user_information (
+        user_id, shop_name, shop_address, shop_state, shop_mobile, shop_gstin, shop_pan, shop_msme, 
+        bank_name, bank_acc_no, bank_acc_type, bank_ifsc
+    ) VALUES (
+        :user_id, :shop_name, :shop_address, :shop_state, :shop_mobile, :shop_gstin, :shop_pan, :shop_msme, 
+        :bank_name, :bank_acc_no, :bank_acc_type, :bank_ifsc
+    ) ON DUPLICATE KEY UPDATE 
+        shop_name = VALUES(shop_name),
+        shop_address = VALUES(shop_address),
+        shop_state = VALUES(shop_state),
+        shop_mobile = VALUES(shop_mobile),
+        shop_gstin = VALUES(shop_gstin),
+        shop_pan = VALUES(shop_pan),
+        shop_msme = VALUES(shop_msme),
+        bank_name = VALUES(bank_name),
+        bank_acc_no = VALUES(bank_acc_no),
+        bank_acc_type = VALUES(bank_acc_type),
+        bank_ifsc = VALUES(bank_ifsc)
+    ");
+
+    $infoStmt->execute([
+        'user_id' => $_SESSION['user_id'],
         'shop_name' => $shopName,
         'shop_address' => $shopAddress,
         'shop_state' => $shopState,
@@ -74,8 +86,7 @@ try {
         'bank_name' => $bankName,
         'bank_acc_no' => $bankAccNo,
         'bank_acc_type' => $bankAccType,
-        'bank_ifsc' => $bankIfsc,
-        'id' => $_SESSION['user_id']
+        'bank_ifsc' => $bankIfsc
     ]);
     
     // Update session name

@@ -7,26 +7,36 @@
 require_once __DIR__ . '/auth/session_check.php';
 require_once __DIR__ . '/config/database.php';
 
-$shopName = 'Finsnce Corp';
-$shopAddress = '12 corporate boulevard, tech towers, Sector 62';
-$shopState = 'Gujarat';
+$shopName    = 'Finsnce Corp';
+$shopAddress = '12 Corporate Boulevard, Tech Towers, Sector 62';
+$shopState   = 'Gujarat';
+$shopMobile  = '';
+$shopGstin   = '';
+$shopPan     = '';
+$shopMsme    = '';
+$bankName    = '';
+$bankAccNo   = '';
+$bankAccType = '';
+$bankIfsc    = '';
 
 try {
     $pdo = getDBConnection();
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE id = :id LIMIT 1");
+    $stmt = $pdo->prepare("SELECT u.full_name, ui.* FROM users u LEFT JOIN user_information ui ON u.id = ui.user_id WHERE u.id = :id LIMIT 1");
     $stmt->execute(['id' => $_SESSION['user_id']]);
     $user = $stmt->fetch();
     if ($user) {
-        $userName = htmlspecialchars($user['full_name']);
-        if (!empty($user['shop_name'])) {
-            $shopName = htmlspecialchars($user['shop_name']);
-        }
-        if (!empty($user['shop_address'])) {
-            $shopAddress = htmlspecialchars($user['shop_address']);
-        }
-        if (!empty($user['shop_state'])) {
-            $shopState = htmlspecialchars($user['shop_state']);
-        }
+        $userName    = htmlspecialchars($user['full_name']);
+        if (!empty($user['shop_name']))    $shopName    = htmlspecialchars($user['shop_name']);
+        if (!empty($user['shop_address'])) $shopAddress = htmlspecialchars($user['shop_address']);
+        if (!empty($user['shop_state']))   $shopState   = htmlspecialchars($user['shop_state']);
+        if (!empty($user['shop_mobile']))  $shopMobile  = htmlspecialchars($user['shop_mobile']);
+        if (!empty($user['shop_gstin']))   $shopGstin   = htmlspecialchars($user['shop_gstin']);
+        if (!empty($user['shop_pan']))     $shopPan     = htmlspecialchars($user['shop_pan']);
+        if (!empty($user['shop_msme']))    $shopMsme    = htmlspecialchars($user['shop_msme']);
+        if (!empty($user['bank_name']))    $bankName    = htmlspecialchars($user['bank_name']);
+        if (!empty($user['bank_acc_no']))  $bankAccNo   = htmlspecialchars($user['bank_acc_no']);
+        if (!empty($user['bank_acc_type']))$bankAccType = htmlspecialchars($user['bank_acc_type']);
+        if (!empty($user['bank_ifsc']))    $bankIfsc    = htmlspecialchars($user['bank_ifsc']);
     }
 } catch (Exception $e) {
     $userName = htmlspecialchars($_SESSION['user_name'] ?? 'User');
@@ -1119,13 +1129,28 @@ if (!empty($userName)) {
                                 <hr style="margin: 8px 0; border-color: #000;">
                                 <strong>Terms:</strong> 1. Subject to '<span id="inv-preview-shop-state-term"><?php echo !empty($shopState) ? $shopState : 'Gujarat'; ?></span>' Jurisdiction only. 2. (PAYMENT DUE TO 45 DAY) <?php echo !empty($shopMsme) ? '('.$shopMsme.')' : ''; ?>
                                 <hr style="margin: 8px 0; border-color: #000;">
-                                <strong>Bank Details:</strong><br>
-                                <span style="font-size: 11px; line-height: 1.4; display: inline-block; margin-top: 4px;">
-                                    Bank Name: <strong><?php echo !empty($bankName) ? $bankName : '-'; ?></strong> &nbsp;&nbsp;&nbsp;&nbsp;
-                                    A/c No: <strong><?php echo !empty($bankAccNo) ? $bankAccNo : '-'; ?></strong><br>
-                                    A/c Type: <strong><?php echo !empty($bankAccType) ? $bankAccType : 'CURRENT'; ?></strong> &nbsp;&nbsp;&nbsp;&nbsp;
-                                    IFSC: <strong><?php echo !empty($bankIfsc) ? $bankIfsc : '-'; ?></strong>
-                                </span>
+                                <!-- Bank Details - Bordered Grid Table -->
+                                <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px;">
+                                    <thead>
+                                        <tr>
+                                            <th colspan="4" style="border: 1px solid #000; padding: 4px 8px; text-align: center; background: #f5f5f5; font-size: 11px; letter-spacing: 0.5px;">Bank Details</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td style="border: 1px solid #000; padding: 4px 8px; width: 22%;"><strong>Bank:</strong></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px; width: 28%;"><?php echo !empty($bankName) ? $bankName : '-'; ?></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px; width: 18%;"><strong>A/c No:</strong></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px; width: 32%;"><?php echo !empty($bankAccNo) ? $bankAccNo : '-'; ?></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 1px solid #000; padding: 4px 8px;"><strong>Type:</strong></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px;"><?php echo !empty($bankAccType) ? strtoupper($bankAccType) : '-'; ?></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px;"><strong>IFSC:</strong></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px;"><?php echo !empty($bankIfsc) ? $bankIfsc : '-'; ?></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                             
                             <!-- Financial Totals -->
