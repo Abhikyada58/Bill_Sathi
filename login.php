@@ -27,8 +27,10 @@ if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
     
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="assets/js/translator.js"></script>
 </head>
 <body>
+    <div style="position: absolute; top: 20px; right: 20px; z-index: 1000;"><select class="languageSwitcher" style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; background: white; cursor: pointer; color: #475569; font-weight: 500;"><option value="en">English</option><option value="gu">???????</option><option value="es">Español</option></select></div>
 
     <div class="auth-wrapper">
         <!-- Floating Backdrop Shapes -->
@@ -79,7 +81,7 @@ if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
                         <input type="checkbox" name="remember">
                         <span>Remember me</span>
                     </label>
-                    <a href="#" class="forgot-link">Forgot password?</a>
+                    <a href="forgot_password.php" class="forgot-link">Forgot password?</a>
                 </div>
 
                 <!-- Submit Button -->

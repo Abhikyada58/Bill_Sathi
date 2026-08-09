@@ -193,6 +193,7 @@ if (!empty($userName)) {
             margin-top: 4px;
         }
     </style>
+<script src="assets/js/translator.js"></script>
 </head>
 <body>
 

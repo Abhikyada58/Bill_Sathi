@@ -2,6 +2,7 @@
  * Finance ERP Dashboard - Main JS Controller
  */
 
+
 document.addEventListener('DOMContentLoaded', () => {
     
     // --- Global State ---
@@ -24,6 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
         suppliers: 1,
         sales: 1
     };
+
+
 
     // Chart tracker
     let spendingChartInstance = null;

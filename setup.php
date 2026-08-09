@@ -83,6 +83,7 @@ header('Content-Type: text/html; charset=utf-8');
             box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
         }
     </style>
+<script src="assets/js/translator.js"></script>
 </head>
 <body>
 <div class="container">

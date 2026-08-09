@@ -1,14 +1,17 @@
 <?php
 /**
  * Database Configuration
- * Uses PDO for secure database connections
+ * Credentials are loaded from the .env file for security.
  */
 
-define('DB_HOST', 'localhost');
-define('DB_PORT', '3306');
-define('DB_NAME', 'finance_dashboard');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+require_once __DIR__ . '/env.php';
+
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_PORT', getenv('DB_PORT') ?: '3306');
+define('DB_NAME', getenv('DB_NAME') ?: 'finance_dashboard');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') ?: '');
+
 
 function getDBConnection() {
     static $pdo = null;

@@ -199,6 +199,7 @@ if (!empty($userName)) {
             color: #94a3b8;
         }
     </style>
+<script src="assets/js/translator.js"></script>
 </head>
 <body>
 

@@ -213,6 +213,7 @@ if (!empty($userName)) {
             alert("Promise Rejected: " + event.reason);
         });
     </script>
+<script src="assets/js/translator.js"></script>
 </head>
 <body>
 
@@ -229,47 +230,47 @@ if (!empty($userName)) {
                 <nav class="sidebar-menu">
                     <a data-target="dashboard" class="menu-item active">
                         <i class="fa-solid fa-chart-pie"></i>
-                        <span>Dashboard</span>
+                        <span data-i18n="menu_dashboard">Dashboard</span>
                     </a>
                     <a href="sales_bills.php" class="menu-item">
                         <i class="fa-solid fa-file-invoice-dollar"></i>
-                        <span>Sales Bill</span>
+                        <span data-i18n="menu_sales">Sales Bill</span>
                     </a>
                     <a href="purchase_bills.php" class="menu-item">
                         <i class="fa-solid fa-receipt"></i>
-                        <span>Purchase Bill</span>
+                        <span data-i18n="menu_purchase">Purchase Bill</span>
                     </a>
                     <a data-target="delivery-challan" class="menu-item">
                         <i class="fa-solid fa-truck"></i>
-                        <span>Delivery Challan</span>
+                        <span data-i18n="menu_challan">Delivery Challan</span>
                     </a>
                     <a data-target="manage-firm" class="menu-item">
                         <i class="fa-solid fa-building"></i>
-                        <span>Manage Firm</span>
+                        <span data-i18n="menu_firm">Manage Firm</span>
                     </a>
                     <a href="parties.php" class="menu-item">
                         <i class="fa-solid fa-users"></i>
-                        <span>Manage Party</span>
+                        <span data-i18n="menu_party">Manage Party</span>
                     </a>
                     <a href="products.php" class="menu-item">
                         <i class="fa-solid fa-box-open"></i>
-                        <span>Product</span>
+                        <span data-i18n="menu_product">Product</span>
                     </a>
                     <a href="expenses.php" class="menu-item">
                         <i class="fa-solid fa-wallet"></i>
-                        <span>Expense Tracker</span>
+                        <span data-i18n="menu_expense">Expense Tracker</span>
                     </a>
                     <a href="transactions.php" class="menu-item">
                         <i class="fa-solid fa-arrow-right-arrow-left"></i>
-                        <span>Transaction</span>
+                        <span data-i18n="menu_transaction">Transaction</span>
                     </a>
                     <a data-target="reports" class="menu-item">
                         <i class="fa-solid fa-chart-column"></i>
-                        <span>Reports</span>
+                        <span data-i18n="menu_reports">Reports</span>
                     </a>
                     <a data-target="settings" class="menu-item">
                         <i class="fa-solid fa-gears"></i>
-                        <span>Setting</span>
+                        <span data-i18n="menu_settings">Setting</span>
                     </a>
                 </nav>
             </div>
@@ -280,7 +281,7 @@ if (!empty($userName)) {
                 </div>
                 <div class="user-info">
                     <span class="user-name"><?php echo $userName; ?></span>
-                    <span class="user-role">Administrator</span>
+                    <span class="user-role" data-i18n="role_admin">Administrator</span>
                 </div>
             </div>
         </aside>
@@ -314,6 +315,7 @@ if (!empty($userName)) {
                         <i class="fa-solid fa-globe"></i>
                         <select id="languageSwitcher">
                             <option value="en">English</option>
+                            <option value="gu">ગુજરાતી</option>
                             <option value="es">Español</option>
                         </select>
                     </div>

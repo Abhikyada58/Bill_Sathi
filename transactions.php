@@ -251,6 +251,7 @@ if (!empty($userName)) {
             margin-top: 15px;
         }
     </style>
+<script src="assets/js/translator.js"></script>
 </head>
 <body>
 

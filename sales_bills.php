@@ -284,6 +284,7 @@ if (!empty($userName)) {
             alert("Promise Rejected: " + event.reason);
         });
     </script>
+<script src="assets/js/translator.js"></script>
 </head>
 <body>
 
