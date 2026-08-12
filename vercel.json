@@ -1,15 +1,20 @@
 {
   "functions": {
-    "*.php": {
-      "runtime": "vercel-php@0.6.2"
-    },
-    "auth/*.php": {
+    "api/index.php": {
       "runtime": "vercel-php@0.6.2"
     }
   },
   "routes": [
     {
-      "src": "/\\.env",
+      "src": "/assets/(.*)",
+      "dest": "/assets/$1"
+    },
+    {
+      "src": "/(.*\\.(css|js|png|jpg|jpeg|gif|svg|ico|md|pptx|docx|woff|woff2|ttf|eot))",
+      "dest": "/$1"
+    },
+    {
+      "src": "/\\.env.*",
       "status": 404
     },
     {
@@ -25,8 +30,8 @@
       "status": 404
     },
     {
-      "src": "/",
-      "dest": "/index.php"
+      "src": "/(.*)",
+      "dest": "/api/index.php"
     }
   ]
 }
