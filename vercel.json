@@ -1,0 +1,32 @@
+{
+  "functions": {
+    "*.php": {
+      "runtime": "vercel-php@0.6.2"
+    },
+    "auth/*.php": {
+      "runtime": "vercel-php@0.6.2"
+    }
+  },
+  "routes": [
+    {
+      "src": "/\\.env",
+      "status": 404
+    },
+    {
+      "src": "/database/.*",
+      "status": 404
+    },
+    {
+      "src": "/config/.*",
+      "status": 404
+    },
+    {
+      "src": "/vendor/.*",
+      "status": 404
+    },
+    {
+      "src": "/",
+      "dest": "/index.php"
+    }
+  ]
+}
