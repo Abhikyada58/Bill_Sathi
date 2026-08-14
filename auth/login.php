@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Login Handler
  * Processes login form submissions via AJAX
@@ -40,8 +40,12 @@ try {
     $stmt->execute(['email' => $email]);
     $user = $stmt->fetch();
     
-    if (!$user || !password_verify($password, $user['password_hash'])) {
-        // Generic message to prevent user enumeration
+    if (!$user) {
+        echo json_encode(['success' => false, 'message' => 'This email address is not registered. Please create an account first before attempting to log in.']);
+        exit;
+    }
+    
+    if (!password_verify($password, $user['password_hash'])) {
         echo json_encode(['success' => false, 'message' => 'Invalid email or password.']);
         exit;
     }
@@ -68,3 +72,4 @@ try {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'An error occurred. Please try again.']);
 }
+

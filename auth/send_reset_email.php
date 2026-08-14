@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Send Password Reset Email
  * Generates a secure token, stores it, sends email via PHPMailer + Gmail SMTP
@@ -62,8 +62,7 @@ try {
     $user = $stmt->fetch();
 
     if (!$user) {
-        // Don't reveal if email exists - return success silently
-        echo json_encode(['success' => true]);
+        echo json_encode(['success' => false, 'message' => 'your email not resiter']);
         exit;
     }
 
@@ -148,3 +147,4 @@ try {
     error_log("Reset Email Error: " . $e->getMessage());
     echo json_encode(['success' => false, 'message' => 'A server error occurred. Please try again.']);
 }
+
