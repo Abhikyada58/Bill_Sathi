@@ -1,4 +1,4 @@
-<?php
+ï»¿<?php
 /**
  * Finance Dashboard - Register Page
  */
@@ -8,6 +8,12 @@ session_start();
 // Redirect to dashboard if already logged in
 if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
     header('Location: dashboard.php');
+    exit;
+}
+
+// Ensure the user has verified the admin password
+if (!isset($_SESSION['admin_verified']) || $_SESSION['admin_verified'] !== true) {
+    header('Location: admin_verify.php');
     exit;
 }
 ?>
@@ -30,7 +36,7 @@ if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
 <script src="assets/js/translator.js"></script>
 </head>
 <body>
-    <div style="position: absolute; top: 20px; right: 20px; z-index: 1000;"><select class="languageSwitcher" style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; background: white; cursor: pointer; color: #475569; font-weight: 500;"><option value="en">English</option><option value="gu">???????</option><option value="es">Español</option></select></div>
+    <div style="position: absolute; top: 20px; right: 20px; z-index: 1000;"><select class="languageSwitcher" style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; background: white; cursor: pointer; color: #475569; font-weight: 500;"><option value="en">English</option><option value="gu">???????</option><option value="es">Espaï¿½ol</option></select></div>
 
     <div class="auth-wrapper">
         <!-- Floating Backdrop Shapes -->
@@ -113,3 +119,4 @@ if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
     <script src="assets/js/login.js"></script>
 </body>
 </html>
+
