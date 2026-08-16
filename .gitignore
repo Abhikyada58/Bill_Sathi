@@ -1,0 +1,19 @@
+# Environment variables (never commit these to GitHub!)
+.env
+.env.local
+.env.production
+
+# Temporary PHP scripts used during development (not needed for deployment)
+update_modal.php
+extract_js.php
+extract_and_replace_js.php
+transform_js.php
+update.py
+update2.py
+
+# Scratch files
+scratch/
+
+# OS files
+.DS_Store
+Thumbs.db

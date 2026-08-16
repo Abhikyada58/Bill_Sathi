@@ -808,170 +808,63 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // --- View Bill Details ---
-    window.viewPurchaseBillDetails = async function(billId) {
-        const bill = purchaseBillsList.find(b => b.id == billId);
-        if (!bill) return;
+    
 
-        try {
-            const res = await fetch(`auth/purchase_bills_crud.php?action=read_items&id=${billId}`);
-            const data = await res.json();
-            if (data.success) {
-                const container = document.getElementById('viewBillContent');
-                
-                let itemsRows = '';
-                data.data.forEach((item, idx) => {
-                    const gstPercent = parseFloat(item.gst_percent || 0);
-                    const gstAmount = parseFloat(item.gst_amount || 0);
-                    itemsRows += `
-                        <tr>
-                            <td>${idx + 1}</td>
-                            <td>${item.product_name.toUpperCase()}</td>
-                            <td>${item.item_code || '-'}</td>
-                            <td>${item.hsn_code || '-'}</td>
-                            <td class="text-end">${parseFloat(item.quantity).toFixed(2)}</td>
-                            <td>${item.unit}</td>
-                            <td class="text-end">₹ ${parseFloat(item.rate).toFixed(2)}</td>
-                            <td class="text-end">${gstPercent.toFixed(2)}%</td>
-                            <td class="text-end">₹ ${gstAmount.toFixed(2)}</td>
-                            <td class="text-end">₹ ${parseFloat(item.amount).toFixed(2)}</td>
-                        </tr>
-                    `;
-                });
-
-                container.innerHTML = `
-                    <div class="row g-3 small mb-4">
-                        <div class="col-6">
-                            <span class="text-muted d-block">Billed From:</span>
-                            <strong>${bill.supplier_name.toUpperCase()}</strong><br>
-                            ${bill.address || ''}<br>
-                            GST: ${bill.supplier_gst || 'N/A'}
-                        </div>
-                        <div class="col-6 text-end">
-                            <span class="text-muted d-block">Bill Details:</span>
-                            <strong>Bill No: ${bill.bill_number}</strong><br>
-                            Date: ${bill.bill_date}<br>
-                            Due Date: ${bill.due_date}
-                        </div>
-                    </div>
-                    
-                    <table class="table table-bordered table-sm align-middle small mb-4">
-                        <thead class="bg-light">
-                            <tr>
-                                <th style="width:4%;">#</th>
-                                <th>Product</th>
-                                <th style="width:10%;">Item Code</th>
-                                <th style="width:10%;">HSN</th>
-                                <th class="text-end" style="width:10%;">Qty</th>
-                                <th style="width:8%;">Unit</th>
-                                <th class="text-end" style="width:10%;">Rate</th>
-                                <th class="text-end" style="width:10%;">Tax (%)</th>
-                                <th class="text-end" style="width:10%;">Tax (₹)</th>
-                                <th class="text-end" style="width:12%;">Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${itemsRows}
-                        </tbody>
-                    </table>
-
-                    <div class="row g-3 small">
-                        <div class="col-7">
-                            <span class="text-muted d-block">Remark:</span>
-                            <p class="fst-italic">${bill.remarks || 'No remarks added.'}</p>
-                        </div>
-                        <div class="col-5">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="text-muted">Net Amount:</span>
-                                <span>₹ ${parseFloat(bill.taxable_amount + bill.discount_amount).toFixed(2)}</span>
-                            </div>
-                            <div class="d-flex justify-content-between mb-1 text-danger">
-                                <span class="text-muted">Discount:</span>
-                                <span>- ₹ ${parseFloat(bill.discount_amount).toFixed(2)}</span>
-                            </div>
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="text-muted">Taxable:</span>
-                                <span>₹ ${parseFloat(bill.taxable_amount).toFixed(2)}</span>
-                            </div>
-                            <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
-                                <span class="text-muted">GST (Tax):</span>
-                                <span>+ ₹ ${parseFloat(bill.gst_amount).toFixed(2)}</span>
-                            </div>
-                            <div class="d-flex justify-content-between fw-bold text-dark fs-6">
-                                <span>Total Amount:</span>
-                                <span>₹ ${parseFloat(bill.amount).toFixed(2)}</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-
-                const modal = new bootstrap.Modal(document.getElementById('modalViewBill'));
-                modal.show();
-            }
-        } catch (err) {
-            console.error(err);
-        }
-    };
-
-    window.printPurchaseBill = function(billId) {
-        viewPurchaseBillDetails(billId);
-        setTimeout(() => {
-            window.print();
-        }, 1000);
-    };
-
-    // --- Auto extract PAN from GSTIN ---
-    window.populatePanFromGst = function(gst, targetId) {
-        gst = gst.trim().toUpperCase();
-        if (gst.length >= 12) {
-            const pan = gst.substring(2, 12);
-            document.getElementById(targetId).value = pan;
-        }
-    };
-
-    // --- Modal control helpers ---
-    window.openAddPartyModal = function() {
-        const form = document.getElementById('quickAddSupplierForm');
-        if (form) form.reset();
+function convertNumberToWords(amount) {
+        let words = "";
+        let number = Math.floor(amount);
+        let paise = Math.round((amount - number) * 100);
         
-        const modal = new bootstrap.Modal(document.getElementById('modalAddParty'));
-        modal.show();
-    };
-
-    // Submit Add Party Form
-    const quickAddSupplierForm = document.getElementById('quickAddSupplierForm');
-    if (quickAddSupplierForm) {
-        quickAddSupplierForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new FormData(quickAddSupplierForm);
-
-            try {
-                const res = await fetch('auth/parties_crud.php', {
-                    method: 'POST',
-                    body: formData
-                });
-                const data = await res.json();
-
-                if (data.success) {
-                    const modalEl = document.getElementById('modalAddParty');
-                    let modal = bootstrap.Modal.getInstance(modalEl);
-                    if (!modal) {
-                        modal = new bootstrap.Modal(modalEl);
-                    }
-                    modal.hide();
-
-                    alert('Party added successfully!');
-                    
-                    // Reload supplier options
-                    await loadSuppliersList(data.id);
-                } else {
-                    alert(data.message);
-                }
-            } catch (err) {
-                console.error(err);
-                alert('An error occurred while saving.');
-            }
-        });
+        words += translateToWords(number) + " RUPEES";
+        if (paise > 0) {
+            words += " AND " + translateToWords(paise) + " PAISE";
+        }
+        words += " ONLY";
+        return words.toUpperCase();
     }
+
+function translateToWords(num) {
+        const units = ["", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN", "SEVENTEEN", "EIGHTEEN", "NINETEEN"];
+        const tens = ["", "", "TWENTY", "THIRTY", "FORTY", "FIFTY", "SIXTY", "SEVENTY", "EIGHTY", "NINETY"];
+        
+        if (num === 0) return "ZERO";
+        
+        let words = "";
+        
+        if (Math.floor(num / 10000000) > 0) {
+            words += translateToWords(Math.floor(num / 10000000)) + " CRORE ";
+            num %= 10000000;
+        }
+        
+        if (Math.floor(num / 100000) > 0) {
+            words += translateToWords(Math.floor(num / 100000)) + " LAKH ";
+            num %= 100000;
+        }
+        
+        if (Math.floor(num / 1000) > 0) {
+            words += translateToWords(Math.floor(num / 1000)) + " THOUSAND ";
+            num %= 1000;
+        }
+        
+        if (Math.floor(num / 100) > 0) {
+            words += translateToWords(Math.floor(num / 100)) + " HUNDRED ";
+            num %= 100;
+        }
+        
+        if (num > 0) {
+            if (num < 20) {
+                words += units[num];
+            } else {
+                words += tens[Math.floor(num / 10)] + " " + units[num % 10];
+            }
+        }
+        
+        return words.trim();
+    }
+
+
+
+    
 
     window.exportToExcel = function() {
         alert('Exporting purchase bills list to Excel sheet...');

@@ -909,18 +909,224 @@ if (!empty($userName)) {
     <!-- Modal: View Bill Details -->
     <div class="modal fade" id="modalViewBill" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content card border-0 shadow-lg" style="border-radius: 12px; background: #ffffff;">
-                <div class="modal-header border-bottom-0 pb-0">
-                    <h5 class="modal-title font-weight-bold" style="color: #0f172a; font-weight: 700;">Purchase Bill Details</h5>
+            <div class="modal-content card border-0 shadow-lg">
+                <style>
+                    @media print {
+                        body {
+                            background: #fff !important;
+                            color: #000 !important;
+                        }
+                        .no-print, .modal-header, .modal-footer, .sidebar, .header, .modal-backdrop, button, close {
+                            display: none !important;
+                            visibility: hidden !important;
+                        }
+                        .modal {
+                            position: absolute;
+                            left: 0;
+                            top: 0;
+                            margin: 0;
+                            padding: 0;
+                            overflow: visible !important;
+                        }
+                        .modal-dialog {
+                            max-width: 100% !important;
+                            width: 100% !important;
+                            margin: 0 !important;
+                            padding: 0 !important;
+                        }
+                        .modal-content {
+                            border: none !important;
+                            box-shadow: none !important;
+                            background: transparent !important;
+                        }
+                        #invoice-print-area {
+                            padding: 0 !important;
+                            margin: 0 !important;
+                        }
+                        .classic-invoice-box {
+                            border: 2px solid #000 !important;
+                            -webkit-print-color-adjust: exact;
+                            print-color-adjust: exact;
+                        }
+                        .classic-invoice-box * {
+                            border-color: #000 !important;
+                        }
+                    }
+                </style>
+                <div class="modal-header border-bottom-0 pb-0 no-print">
+                    <h5 class="modal-title font-weight-bold">Purchase Bill Preview</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body p-4" id="viewBillContent">
-                    <!-- Populated dynamically via JS -->
+                <div class="modal-body p-4" id="invoice-print-area">
+                    
+                    <!-- Classic Bill Layout Box -->
+                    <div class="classic-invoice-box" style="border: 2px solid #000; padding: 20px; font-family: Arial, sans-serif; color: #000; font-size: 13px; background: #fff;">
+                        
+                        <!-- Shop header -->
+                        <div class="text-center" style="border: 2px solid #000; padding: 10px; margin-bottom: 12px; background: #fff;">
+                            <h2 style="margin: 0; font-size: 26px; font-weight: bold; letter-spacing: 1.5px; color: #000; text-transform: uppercase;" id="pur-inv-preview-shop-name"><?php echo !empty($shopName) ? $shopName : 'Finsnce Corp'; ?></h2>
+                        </div>
+                        
+                        <!-- Shop Info Row -->
+                        <div class="row" style="margin: 0 0 12px 0; padding: 10px 0; border-bottom: 2px solid #000; border-top: 2px solid #000; font-size: 12px; line-height: 1.5;">
+                            <div class="col-7" style="padding-left: 0;">
+                                <strong>ADDRESS:</strong> <span id="pur-inv-preview-shop-address"><?php echo !empty($shopAddress) ? $shopAddress : '12 corporate boulevard, tech towers, Sector 62'; ?></span><br>
+                                <strong>State:</strong> <span id="pur-inv-preview-shop-state"><?php echo !empty($shopState) ? $shopState : 'GUJARAT'; ?></span>
+                            </div>
+                            <div class="col-5" style="padding-right: 0; text-align: right; border-left: 1px solid #000; padding-left: 15px;">
+                                <strong>Mobile No:</strong> <span id="pur-inv-preview-shop-mobile"><?php echo !empty($shopMobile) ? $shopMobile : '-'; ?></span><br>
+                                <strong>GSTIN:</strong> <span id="pur-inv-preview-shop-gstin"><?php echo !empty($shopGstin) ? $shopGstin : '-'; ?></span><br>
+                                <strong>PAN:</strong> <span id="pur-inv-preview-shop-pan"><?php echo !empty($shopPan) ? $shopPan : '-'; ?></span><br>
+                                <strong>MSME No:</strong> <span id="pur-inv-preview-shop-msme"><?php echo !empty($shopMsme) ? $shopMsme : '-'; ?></span>
+                            </div>
+                        </div>
+                        
+                        <!-- Bill Bar -->
+                        <div class="text-center" style="border-bottom: 2px solid #000; margin-bottom: 12px; padding: 6px 0; background: #f8fafc;">
+                            <strong style="font-size: 16px; letter-spacing: 2px; text-transform: uppercase;">TAX INVOICE</strong>
+                        </div>
+                        
+                        <!-- Client and Bill Info Row -->
+                        <div class="row style-client-bill" style="margin: 0 0 12px 0; border: 1px solid #000; min-height: 110px;">
+                            <!-- Client Details -->
+                            <div class="col-7" style="padding: 10px; border-right: 1px solid #000;">
+                                <strong style="text-transform: uppercase;">BILLED FROM:</strong> <span id="pur-inv-preview-customer" style="font-weight: bold; text-transform: uppercase;">-</span><br>
+                                <span style="display:inline-block; margin-top: 5px;"><strong>Address :</strong> <span id="pur-inv-preview-address">-</span></span><br>
+                                <span style="display:inline-block; margin-top: 5px;"><strong>GSTIN :</strong> <span id="pur-inv-preview-gst">-</span> &nbsp;&nbsp;&nbsp;&nbsp; <strong>PAN :</strong> <span id="pur-inv-preview-customer-pan">-</span></span>
+                            </div>
+                            <!-- Bill Details -->
+                            <div class="col-5" style="padding: 10px; line-height: 1.6;">
+                                <strong>Bill No.:</strong> <span id="pur-inv-preview-bill-no" style="font-weight: bold;">-</span><br>
+                                <strong>Bill Date:</strong> <span id="pur-inv-preview-date" style="font-weight: bold;">-</span><br>
+                                <strong>Challan:</strong> <span id="pur-inv-preview-challan-no" style="font-weight: bold;">-</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Items Table -->
+                        <div style="border: 1px solid #000; margin-bottom: 12px;">
+                            <table class="table mb-0" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid #000; background: #f8fafc; font-weight: bold;">
+                                        <th style="width: 6%; text-align: center; border-right: 1px solid #000; padding: 8px;">Sr.</th>
+                                        <th style="width: 48%; border-right: 1px solid #000; padding: 8px;">Item Name</th>
+                                        <th style="width: 12%; text-align: center; border-right: 1px solid #000; padding: 8px;">HSN</th>
+                                        <th style="width: 12%; text-align: center; border-right: 1px solid #000; padding: 8px;">Qty</th>
+                                        <th style="width: 10%; text-align: right; border-right: 1px solid #000; padding: 8px;">Rate</th>
+                                        <th style="width: 12%; text-align: right; padding: 8px;">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pur-inv-preview-items" style="min-height: 250px;">
+                                    <!-- Dynamic rows from JS -->
+                                </tbody>
+                                <tfoot>
+                                    <tr style="border-top: 2px solid #000; font-weight: bold; background: #f8fafc;">
+                                        <td colspan="3" style="text-align: right; border-right: 1px solid #000; padding: 8px;">Total</td>
+                                        <td id="pur-inv-preview-total-qty" style="text-align: center; border-right: 1px solid #000; padding: 8px;">0</td>
+                                        <td style="border-right: 1px solid #000; padding: 8px;"></td>
+                                        <td id="pur-inv-preview-total-amount-sum" style="text-align: right; padding: 8px;">₹ 0.00</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        
+                        <!-- Calculations and Bottom Area -->
+                        <div class="row" style="margin: 0;">
+                            <!-- Terms and Bank Details -->
+                            <div class="col-7" style="padding: 10px; border: 1px solid #000; font-size: 11px; line-height: 1.5;">
+                                <strong>Amount in Words:</strong> <span id="pur-inv-preview-amount-words" style="font-weight: bold; text-transform: uppercase;">-</span>
+                                <hr style="margin: 8px 0; border-color: #000;">
+                                <strong>Terms:</strong> 1. Subject to '<span id="pur-inv-preview-shop-state-term"><?php echo !empty($shopState) ? $shopState : 'Gujarat'; ?></span>' Jurisdiction only. 2. (PAYMENT DUE TO 45 DAY) <?php echo !empty($shopMsme) ? '('.$shopMsme.')' : ''; ?>
+                                <hr style="margin: 8px 0; border-color: #000;">
+                                <!-- Bank Details - Bordered Grid Table -->
+                                <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px;">
+                                    <thead>
+                                        <tr>
+                                            <th colspan="4" style="border: 1px solid #000; padding: 4px 8px; text-align: center; background: #f5f5f5; font-size: 11px; letter-spacing: 0.5px;">Bank Details</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td style="border: 1px solid #000; padding: 4px 8px; width: 22%;"><strong>Bank:</strong></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px; width: 28%;"><?php echo !empty($bankName) ? $bankName : '-'; ?></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px; width: 18%;"><strong>A/c No:</strong></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px; width: 32%;"><?php echo !empty($bankAccNo) ? $bankAccNo : '-'; ?></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 1px solid #000; padding: 4px 8px;"><strong>Type:</strong></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px;"><?php echo !empty($bankAccType) ? strtoupper($bankAccType) : '-'; ?></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px;"><strong>IFSC:</strong></td>
+                                            <td style="border: 1px solid #000; padding: 4px 8px;"><?php echo !empty($bankIfsc) ? $bankIfsc : '-'; ?></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- Financial Totals -->
+                            <div class="col-5" style="padding: 0; border: 1px solid #000; border-left: none; line-height: 1.5; font-size: 12px;">
+                                <div style="display: flex; justify-content: space-between; padding: 4px 10px; border-bottom: 1px solid #eee;">
+                                    <span>Discount (<span id="pur-inv-preview-discount-percent">0</span>%):</span>
+                                    <span id="pur-inv-preview-discount">- ₹ 0.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 4px 10px; border-bottom: 1px solid #eee; font-weight: bold;">
+                                    <span>Taxable Amount:</span>
+                                    <span id="pur-inv-preview-taxable">₹ 0.00</span>
+                                </div>
+                                
+                                <!-- CGST / SGST or IGST container -->
+                                <div id="pur-inv-preview-tax-breakdown">
+                                    <!-- Populated dynamically via JS -->
+                                </div>
+                                
+                                <div style="display: flex; justify-content: space-between; padding: 4px 10px; border-bottom: 1px solid #eee;">
+                                    <span>Total Tax:</span>
+                                    <span id="pur-inv-preview-total-tax">₹ 0.00</span>
+                                </div>
+                                
+                                <!-- TDS/TCS row if any -->
+                                <div id="pur-inv-preview-tds-tcs-row" style="display: none; justify-content: space-between; padding: 4px 10px; border-bottom: 1px solid #eee; color: #10b981; font-weight: bold;">
+                                    <span id="pur-inv-preview-tds-tcs-label">TDS/TCS (0%):</span>
+                                    <span id="pur-inv-preview-tds-tcs-amount">+ ₹ 0.00</span>
+                                </div>
+                                
+                                <div style="display: flex; justify-content: space-between; padding: 6px 10px; background: #f8fafc; font-size: 14px; font-weight: bold; border-bottom: 1px solid #eee;">
+                                    <span>Net Amount:</span>
+                                    <span id="pur-inv-preview-grand-total" style="color: #2563eb;">₹ 0.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 4px 10px; font-size: 13px; font-weight: bold;">
+                                    <span>Round Amount:</span>
+                                    <span id="pur-inv-preview-round-amount">₹ 0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Signature Row -->
+                        <div class="row" style="margin: 25px 0 0 0; padding-top: 15px;">
+                            <div class="col-8">
+                                <div class="no-print mt-2">
+                                    <h6 class="font-weight-bold text-primary mb-2">Payment History Logs</h6>
+                                    <div class="timeline" id="pur-inv-preview-timeline" style="font-size: 11px;">
+                                        <!-- Log Items -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-4 text-center" style="border-top: 1px dashed #000; padding-top: 5px; font-size: 12px; align-self: flex-end;">
+                                <strong>Signature</strong>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0 no-print">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-outline-secondary" id="btnShareWhatsApp"><i class="fa-brands fa-whatsapp text-success"></i> Share</button>
+                    <button type="button" class="btn btn-outline-secondary" id="btnShareEmail"><i class="fa-regular fa-envelope text-primary"></i> Email</button>
+                    <button type="button" class="btn btn-primary" onclick="window.print();"><i class="fa-solid fa-print"></i> Print Bill</button>
                 </div>
             </div>
         </div>
     </div>
 
+    
     <!-- Modal: Add Party -->
     <div class="modal fade" id="modalAddParty" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg">
