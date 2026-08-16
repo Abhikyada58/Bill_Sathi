@@ -36,7 +36,7 @@ try {
     $pdo = getDBConnection();
     
     // Look up user by email
-    $stmt = $pdo->prepare("SELECT id, full_name, email, password_hash, avatar_url FROM users WHERE email = :email LIMIT 1");
+    $stmt = $pdo->prepare("SELECT id, full_name, email, password_hash, avatar_url, status, valid_until, role FROM users WHERE email = :email LIMIT 1");
     $stmt->execute(['email' => $email]);
     $user = $stmt->fetch();
     
@@ -49,21 +49,66 @@ try {
         echo json_encode(['success' => false, 'message' => 'Invalid email or password.']);
         exit;
     }
+
+    // Auto-expire account if valid_until has passed
+    if (!empty($user['valid_until']) && $user['status'] === 'active') {
+        $expiry = new DateTime($user['valid_until']);
+        $today  = new DateTime('today');
+        if ($expiry < $today) {
+            $pdo->prepare("UPDATE users SET status = 'expired' WHERE id = :id")
+                ->execute(['id' => $user['id']]);
+            $user['status'] = 'expired';
+        }
+    }
+
+    // Block login for expired or suspended accounts
+    if ($user['status'] === 'expired') {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Your account has expired. Please contact the administrator to renew your access.'
+        ]);
+        exit;
+    }
+
+    if ($user['status'] === 'suspended') {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Your account has been suspended. Please contact the administrator for assistance.'
+        ]);
+        exit;
+    }
     
     // Regenerate session ID to prevent fixation attacks
     session_regenerate_id(true);
-    
-    // Store user info in session
-    $_SESSION['user_id'] = $user['id'];
-    $_SESSION['user_name'] = $user['full_name'];
-    $_SESSION['user_email'] = $user['email'];
-    $_SESSION['user_avatar'] = $user['avatar_url'];
+
+    // ── Admin: set admin session and redirect to admin panel ──
+    if (($user['role'] ?? '') === 'admin') {
+        $_SESSION['is_admin']         = true;
+        $_SESSION['admin_id']         = (int)$user['id'];
+        $_SESSION['admin_name']       = $user['full_name'];
+        $_SESSION['admin_email']      = $user['email'];
+        $_SESSION['admin_login_time'] = time();
+        $_SESSION['admin_last_regen'] = time();
+
+        echo json_encode([
+            'success'  => true,
+            'message'  => 'Welcome, Admin! Redirecting to Admin Panel...',
+            'redirect' => 'admin/dashboard.php'
+        ]);
+        exit;
+    }
+
+    // ── Regular user session ──
+    $_SESSION['user_id']           = $user['id'];
+    $_SESSION['user_name']         = $user['full_name'];
+    $_SESSION['user_email']        = $user['email'];
+    $_SESSION['user_avatar']       = $user['avatar_url'];
     $_SESSION['last_regeneration'] = time();
-    $_SESSION['login_time'] = time();
-    
+    $_SESSION['login_time']        = time();
+
     echo json_encode([
-        'success' => true,
-        'message' => 'Login successful! Redirecting...',
+        'success'  => true,
+        'message'  => 'Login successful! Redirecting...',
         'redirect' => 'dashboard.php'
     ]);
     
