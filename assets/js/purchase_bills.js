@@ -807,8 +807,171 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // --- View Bill Details ---
-    
+    // --- View Bill Details / Print Invoice ---
+
+    window.viewPurchaseBillDetails = async function(billId) {
+        await openPurchaseBillInvoice(billId);
+    };
+
+    window.printPurchaseBill = async function(billId) {
+        await openPurchaseBillInvoice(billId);
+    };
+
+    async function openPurchaseBillInvoice(billId) {
+        const bill = purchaseBillsList.find(b => b.id == billId);
+        if (!bill) return;
+
+        // Populate header fields
+        setText('pur-inv-preview-shop-name',   document.getElementById('pur-inv-preview-shop-name')?.textContent || '');
+        setText('pur-inv-preview-shop-address', document.getElementById('pur-inv-preview-shop-address')?.textContent || '');
+        setText('pur-inv-preview-shop-state',   document.getElementById('pur-inv-preview-shop-state')?.textContent || '');
+
+        // Supplier / Party info
+        setText('pur-inv-preview-customer',      bill.supplier_name ? bill.supplier_name.toUpperCase() : '-');
+        setText('pur-inv-preview-address',        bill.address || '-');
+        setText('pur-inv-preview-gst',            bill.supplier_gst || '-');
+        setText('pur-inv-preview-customer-pan',   bill.supplier_pan || '-');
+
+        // Bill meta
+        setText('pur-inv-preview-bill-no',        bill.bill_number || '-');
+        const billDateFormatted = formatDate(bill.bill_date);
+        setText('pur-inv-preview-date',           billDateFormatted);
+        setText('pur-inv-preview-challan-no',     bill.challan_no || '-');
+
+        // Financial totals
+        const discountAmt   = parseFloat(bill.discount_amount || 0);
+        const discountPct   = parseFloat(bill.discount_percent || 0);
+        const taxableAmt    = parseFloat(bill.taxable_amount || 0);
+        const gstAmt        = parseFloat(bill.gst_amount || 0);
+        const grandTotal    = parseFloat(bill.amount || 0);
+        const gstPct        = parseFloat(bill.gst_percent || 0);
+
+        const discEl = document.getElementById('pur-inv-preview-discount-percent');
+        if (discEl) discEl.textContent = discountPct.toFixed(2);
+        setText('pur-inv-preview-discount',   `- ₹ ${discountAmt.toFixed(2)}`);
+        setText('pur-inv-preview-taxable',    `₹ ${taxableAmt.toFixed(2)}`);
+        setText('pur-inv-preview-total-tax',  `₹ ${gstAmt.toFixed(2)}`);
+        setText('pur-inv-preview-grand-total',`₹ ${grandTotal.toFixed(2)}`);
+        const roundAmt = Math.round(grandTotal) - grandTotal;
+        setText('pur-inv-preview-round-amount', `₹ ${roundAmt.toFixed(2)}`);
+
+        // Amount in Words
+        setText('pur-inv-preview-amount-words', convertNumberToWords(grandTotal));
+
+        // CGST / SGST or IGST tax breakdown
+        const taxBreakdownEl = document.getElementById('pur-inv-preview-tax-breakdown');
+        if (taxBreakdownEl) {
+            const shopState    = document.getElementById('pur-inv-preview-shop-state')?.textContent?.trim() || '';
+            const partyState   = bill.supplier_state || '';
+            const sameState    = shopState.toLowerCase() === partyState.toLowerCase() && shopState !== '';
+            const halfGst      = (gstAmt / 2).toFixed(2);
+            const halfPct      = (gstPct / 2).toFixed(2);
+
+            if (parseInt(bill.apply_gst) === 1 && gstAmt > 0) {
+                if (sameState) {
+                    taxBreakdownEl.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #eee;">
+                            <span>CGST (${halfPct}%):</span><span>₹ ${halfGst}</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #eee;">
+                            <span>SGST (${halfPct}%):</span><span>₹ ${halfGst}</span>
+                        </div>`;
+                } else {
+                    taxBreakdownEl.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #eee;">
+                            <span>IGST (${gstPct.toFixed(2)}%):</span><span>₹ ${gstAmt.toFixed(2)}</span>
+                        </div>`;
+                }
+            } else {
+                taxBreakdownEl.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #eee;">
+                        <span>Tax (GST):</span><span>₹ 0.00</span>
+                    </div>`;
+            }
+        }
+
+        // TDS/TCS row — purchase bills don't use TDS/TCS currently, hide it
+        const tdsTcsRow = document.getElementById('pur-inv-preview-tds-tcs-row');
+        if (tdsTcsRow) tdsTcsRow.style.display = 'none';
+
+        // Load and render line items
+        try {
+            const res = await fetch(`auth/purchase_bills_crud.php?action=read_items&id=${billId}`);
+            const data = await res.json();
+            const tbody = document.getElementById('pur-inv-preview-items');
+            const totalQtyEl = document.getElementById('pur-inv-preview-total-qty');
+            const totalSumEl = document.getElementById('pur-inv-preview-total-amount-sum');
+
+            if (tbody) tbody.innerHTML = '';
+            let totalQty = 0, totalSum = 0;
+
+            if (data.success && data.data.length > 0) {
+                data.data.forEach((item, idx) => {
+                    const qty    = parseFloat(item.quantity || 0);
+                    const amount = parseFloat(item.amount || 0);
+                    totalQty += qty;
+                    totalSum += amount;
+
+                    const tr = document.createElement('tr');
+                    tr.style.borderBottom = '1px solid #eee';
+                    tr.innerHTML = `
+                        <td style="text-align:center; border-right:1px solid #000; padding:6px 8px;">${idx + 1}</td>
+                        <td style="border-right:1px solid #000; padding:6px 8px; font-weight:600;">${item.product_name || '-'}</td>
+                        <td style="text-align:center; border-right:1px solid #000; padding:6px 8px;">${item.hsn_code || '-'}</td>
+                        <td style="text-align:center; border-right:1px solid #000; padding:6px 8px;">${qty.toFixed(2)} ${item.unit || ''}</td>
+                        <td style="text-align:right; border-right:1px solid #000; padding:6px 8px;">₹ ${parseFloat(item.rate || 0).toFixed(2)}</td>
+                        <td style="text-align:right; padding:6px 8px;">₹ ${amount.toFixed(2)}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:12px;color:#94a3b8;">No items found</td></tr>';
+            }
+
+            if (totalQtyEl) totalQtyEl.textContent = totalQty.toFixed(2);
+            if (totalSumEl) totalSumEl.textContent = `₹ ${totalSum.toFixed(2)}`;
+        } catch (err) {
+            console.error('Failed to load purchase bill items for invoice:', err);
+        }
+
+        // Payment history timeline
+        const timelineEl = document.getElementById('pur-inv-preview-timeline');
+        if (timelineEl) {
+            const paidAmt    = parseFloat(bill.paid_amount || 0);
+            const pendingAmt = parseFloat(bill.amount || 0) - paidAmt;
+            timelineEl.innerHTML = `
+                <div style="padding:4px 0; color:#64748b;">
+                    <i class="fa-solid fa-circle-dot me-2" style="color:#2563eb; font-size:10px;"></i>
+                    <strong>Bill Created:</strong> ${billDateFormatted} &mdash; Total: ₹ ${parseFloat(bill.amount).toFixed(2)}
+                </div>
+                ${paidAmt > 0 ? `
+                <div style="padding:4px 0; color:#16a34a;">
+                    <i class="fa-solid fa-circle-dot me-2" style="color:#16a34a; font-size:10px;"></i>
+                    <strong>Paid:</strong> ₹ ${paidAmt.toFixed(2)} &mdash; Pending: ₹ ${pendingAmt.toFixed(2)}
+                </div>` : `
+                <div style="padding:4px 0; color:#dc2626;">
+                    <i class="fa-solid fa-circle-dot me-2" style="color:#dc2626; font-size:10px;"></i>
+                    <strong>Unpaid</strong> &mdash; Full amount pending: ₹ ${pendingAmt.toFixed(2)}
+                </div>`}
+            `;
+        }
+
+        // Open the modal
+        const modal = new bootstrap.Modal(document.getElementById('modalViewBill'));
+        modal.show();
+    }
+
+    function setText(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+    }
+
+    function formatDate(dateStr) {
+        if (!dateStr) return '-';
+        const parts = dateStr.split('-');
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return dateStr;
+    }
 
 function convertNumberToWords(amount) {
         let words = "";
