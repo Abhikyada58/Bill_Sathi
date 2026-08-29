@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="action-icon-container">
                                 <button class="action-btn-circle pay-btn" onclick="recordPaymentPrompt(${bill.id}, ${pendingAmount})" title="Record Payment" ${bill.status === 'PAID' ? 'disabled' : ''}><i class="fa-solid fa-credit-card"></i></button>
                                 <button class="action-btn-circle" onclick="printPurchaseBill(${bill.id})" title="Print Invoice"><i class="fa-solid fa-print"></i></button>
-                                <button class="action-btn-circle" onclick="alert('Downloading purchase bill PDF file...')" title="Download PDF"><i class="fa-solid fa-download"></i></button>
+                                <button class="action-btn-circle" onclick="openPurchaseBillInvoice(${bill.id})" title="View / Download PDF"><i class="fa-solid fa-download"></i></button>
                                 <button class="action-btn-circle" onclick="editPurchaseBill(${bill.id})" title="Edit Invoice"><i class="fa-solid fa-pen-to-square"></i></button>
                                 <button class="action-btn-circle" onclick="viewPurchaseBillDetails(${bill.id})" title="View Details"><i class="fa-solid fa-eye"></i></button>
                                 
@@ -870,22 +870,22 @@ document.addEventListener('DOMContentLoaded', () => {
             if (parseInt(bill.apply_gst) === 1 && gstAmt > 0) {
                 if (sameState) {
                     taxBreakdownEl.innerHTML = `
-                        <div style="display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #eee;">
-                            <span>CGST (${halfPct}%):</span><span>₹ ${halfGst}</span>
+                        <div style="display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #000;">
+                            <span>CGST (${halfPct}%)</span><span>${halfGst}</span>
                         </div>
-                        <div style="display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #eee;">
-                            <span>SGST (${halfPct}%):</span><span>₹ ${halfGst}</span>
+                        <div style="display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #000;">
+                            <span>SGST (${halfPct}%)</span><span>${halfGst}</span>
                         </div>`;
                 } else {
                     taxBreakdownEl.innerHTML = `
-                        <div style="display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #eee;">
-                            <span>IGST (${gstPct.toFixed(2)}%):</span><span>₹ ${gstAmt.toFixed(2)}</span>
+                        <div style="display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #000;">
+                            <span>IGST (${gstPct.toFixed(2)}%)</span><span>${gstAmt.toFixed(2)}</span>
                         </div>`;
                 }
             } else {
                 taxBreakdownEl.innerHTML = `
-                    <div style="display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #eee;">
-                        <span>Tax (GST):</span><span>₹ 0.00</span>
+                    <div style="display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #000;">
+                        <span>Tax (GST)</span><span>0.00</span>
                     </div>`;
             }
         }
@@ -913,19 +913,30 @@ document.addEventListener('DOMContentLoaded', () => {
                     totalSum += amount;
 
                     const tr = document.createElement('tr');
-                    tr.style.borderBottom = '1px solid #eee';
                     tr.innerHTML = `
-                        <td style="text-align:center; border-right:1px solid #000; padding:6px 8px;">${idx + 1}</td>
-                        <td style="border-right:1px solid #000; padding:6px 8px; font-weight:600;">${item.product_name || '-'}</td>
-                        <td style="text-align:center; border-right:1px solid #000; padding:6px 8px;">${item.hsn_code || '-'}</td>
-                        <td style="text-align:center; border-right:1px solid #000; padding:6px 8px;">${qty.toFixed(2)} ${item.unit || ''}</td>
-                        <td style="text-align:right; border-right:1px solid #000; padding:6px 8px;">₹ ${parseFloat(item.rate || 0).toFixed(2)}</td>
-                        <td style="text-align:right; padding:6px 8px;">₹ ${amount.toFixed(2)}</td>
+                        <td style="text-align:center; border-right:1px solid #000; padding:4px;">${idx + 1}</td>
+                        <td style="border-right:1px solid #000; padding:4px; font-weight:600;">${item.product_name || '-'}</td>
+                        <td style="text-align:center; border-right:1px solid #000; padding:4px;">${item.hsn_code || '-'}</td>
+                        <td style="text-align:center; border-right:1px solid #000; padding:4px;">${qty.toFixed(2)} ${item.unit || ''}</td>
+                        <td style="text-align:right; border-right:1px solid #000; padding:4px;">${parseFloat(item.rate || 0).toFixed(2)}</td>
+                        <td style="text-align:right; padding:4px;">${amount.toFixed(2)}</td>
                     `;
                     tbody.appendChild(tr);
                 });
+                
+                // Add an empty stretch row to draw the vertical lines all the way down
+                const stretchTr = document.createElement('tr');
+                stretchTr.innerHTML = `
+                    <td style="border-right: 1px solid #000; height: 150px;"></td>
+                    <td style="border-right: 1px solid #000;"></td>
+                    <td style="border-right: 1px solid #000;"></td>
+                    <td style="border-right: 1px solid #000;"></td>
+                    <td style="border-right: 1px solid #000;"></td>
+                    <td></td>
+                `;
+                tbody.appendChild(stretchTr);
             } else {
-                if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:12px;color:#94a3b8;">No items found</td></tr>';
+                if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:12px;color:#94a3b8;border-bottom:1px solid #000;">No items found</td></tr>';
             }
 
             if (totalQtyEl) totalQtyEl.textContent = totalQty.toFixed(2);
@@ -1043,3 +1054,24 @@ function translateToWords(num) {
     init();
 
 });
+
+window.downloadPurchaseInvoicePDF = function() {
+    const element = document.getElementById('invoice-print-area');
+    const billNo = document.getElementById('pur-inv-preview-bill-no').textContent.trim() || 'bill';
+    
+    // Configure html2pdf
+    const opt = {
+        margin:       [5, 5, 5, 5],
+        filename:     `Purchase_Bill_${billNo}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    
+    // Check if html2pdf is loaded
+    if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(element).save();
+    } else {
+        alert('PDF library not loaded. Please try again later.');
+    }
+};
