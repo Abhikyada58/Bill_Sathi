@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="action-icon-container">
                                 <button class="action-btn-circle pay-btn" onclick="recordPaymentPrompt(${bill.id}, ${pendingAmount})" title="Record Payment" ${bill.status === 'PAID' ? 'disabled' : ''}><i class="fa-solid fa-credit-card"></i></button>
                                 <button class="action-btn-circle" onclick="viewInvoiceDetails(${bill.id})" title="Print Invoice"><i class="fa-solid fa-print"></i></button>
-                                <button class="action-btn-circle" onclick="viewInvoiceDetails(${bill.id})" title="View / Download PDF"><i class="fa-solid fa-download"></i></button>
+                                <button class="action-btn-circle" onclick="triggerSalesBillDownload(${bill.id})" title="View / Download PDF"><i class="fa-solid fa-download"></i></button>
                                 <button class="action-btn-circle" id="whatsapp-${bill.id}" title="Share Invoice"><i class="fa-brands fa-whatsapp text-success"></i></button>
                                 <button class="action-btn-circle" onclick="editSalesBill(${bill.id})" title="Edit Invoice"><i class="fa-solid fa-pen-to-square"></i></button>
                                 <button class="action-btn-circle text-danger" onclick="deleteSalesBill(${bill.id})" title="Delete Invoice"><i class="fa-solid fa-trash-can"></i></button>
@@ -879,6 +879,15 @@ document.addEventListener('DOMContentLoaded', () => {
         
         return words.trim();
     }
+
+    window.triggerSalesBillDownload = async function(billId) {
+        await window.viewInvoiceDetails(billId);
+        setTimeout(() => {
+            if (typeof downloadInvoicePDF === 'function') {
+                downloadInvoicePDF();
+            }
+        }, 500);
+    };
 
     window.viewInvoiceDetails = async function(billId) {
         try {

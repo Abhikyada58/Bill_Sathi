@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="action-icon-container">
                                 <button class="action-btn-circle pay-btn" onclick="recordPaymentPrompt(${bill.id}, ${pendingAmount})" title="Record Payment" ${bill.status === 'PAID' ? 'disabled' : ''}><i class="fa-solid fa-credit-card"></i></button>
                                 <button class="action-btn-circle" onclick="printPurchaseBill(${bill.id})" title="Print Invoice"><i class="fa-solid fa-print"></i></button>
-                                <button class="action-btn-circle" onclick="viewPurchaseBillDetails(${bill.id})" title="View / Download PDF"><i class="fa-solid fa-download"></i></button>
+                                <button class="action-btn-circle" onclick="triggerPurchaseBillDownload(${bill.id})" title="View / Download PDF"><i class="fa-solid fa-download"></i></button>
                                 <button class="action-btn-circle" onclick="editPurchaseBill(${bill.id})" title="Edit Invoice"><i class="fa-solid fa-pen-to-square"></i></button>
                                 <button class="action-btn-circle" onclick="viewPurchaseBillDetails(${bill.id})" title="View Details"><i class="fa-solid fa-eye"></i></button>
                                 
@@ -813,8 +813,19 @@ document.addEventListener('DOMContentLoaded', () => {
         await openPurchaseBillInvoice(billId);
     };
 
+    window.triggerPurchaseBillDownload = async function(billId) {
+        await openPurchaseBillInvoice(billId);
+        // Wait briefly for modal and DOM to fully render before taking screenshot
+        setTimeout(() => {
+            if (typeof downloadPurchaseInvoicePDF === 'function') {
+                downloadPurchaseInvoicePDF();
+            }
+        }, 500);
+    };
+
     window.printPurchaseBill = async function(billId) {
         await openPurchaseBillInvoice(billId);
+        setTimeout(() => { window.print(); }, 500);
     };
 
     async function openPurchaseBillInvoice(billId) {
