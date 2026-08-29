@@ -1214,6 +1214,6 @@ if (!empty($userName)) {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
     <!-- Custom Page Script controller -->
-    <script src="assets/js/purchase_bills.js"></script>
+    <script src="assets/js/purchase_bills.js?v=<?php echo time(); ?>"></script>
 </body>
 </html>
