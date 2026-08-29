@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="action-icon-container">
                                 <button class="action-btn-circle pay-btn" onclick="recordPaymentPrompt(${bill.id}, ${pendingAmount})" title="Record Payment" ${bill.status === 'PAID' ? 'disabled' : ''}><i class="fa-solid fa-credit-card"></i></button>
                                 <button class="action-btn-circle" onclick="printPurchaseBill(${bill.id})" title="Print Invoice"><i class="fa-solid fa-print"></i></button>
-                                <button class="action-btn-circle" onclick="openPurchaseBillInvoice(${bill.id})" title="View / Download PDF"><i class="fa-solid fa-download"></i></button>
+                                <button class="action-btn-circle" onclick="viewPurchaseBillDetails(${bill.id})" title="View / Download PDF"><i class="fa-solid fa-download"></i></button>
                                 <button class="action-btn-circle" onclick="editPurchaseBill(${bill.id})" title="Edit Invoice"><i class="fa-solid fa-pen-to-square"></i></button>
                                 <button class="action-btn-circle" onclick="viewPurchaseBillDetails(${bill.id})" title="View Details"><i class="fa-solid fa-eye"></i></button>
                                 
